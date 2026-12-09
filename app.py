@@ -57,12 +57,8 @@ if pdf_file and sheet_file:
     st.success(f"PDF {n_pages} หน้า พบ {len(pdf_lines)} บรรทัดรายการ · สเปรดชีต {len(wb)} ชีต: " + ", ".join(s["name"] for s in wb))
     sig = f"{pdf_file.name}-{pdf_file.size}-{sheet_file.name}-{sheet_file.size}"
 else:
-    pdf_lines, wb = core.demo_data()
-    sig = "demo"
-    st.warning(
-        "กำลังแสดงข้อมูลตัวอย่าง (สมมติ) เพื่อให้เห็นหน้าตาผลลัพธ์ "
-        "อัปโหลดไฟล์ให้ครบทั้ง PDF และสเปรดชีตเพื่อเทียบข้อมูลจริง"
-    )
+    st.info("อัปโหลดไฟล์ให้ครบทั้ง PDF และสเปรดชีต แล้วผลการเทียบจะแสดงด้านล่าง")
+    st.stop()
 
 # ---------------------------------------------------------------- 2. คอลัมน์
 st.subheader("2. เลือกคอลัมน์ที่จะเทียบ")
