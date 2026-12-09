@@ -148,6 +148,24 @@ def headers_of(grid: list[list], hr: int) -> list[dict]:
     ]
 
 
+def rank_key_headers(wb: list[dict], sheets: list[tuple[str, int]], pdf_pos: set[str]) -> list[str]:
+    """หัวคอลัมน์ที่มีเลข PO ตรงกับใน PDF เรียงจากตรงมากไปน้อย (ใช้เป็นตัวเลือกคอลัมน์จับคู่)"""
+    by_name = {s["name"]: s for s in wb}
+    score: dict[str, int] = {}
+    for name, header_row in sheets:
+        sh = by_name.get(name)
+        if not sh:
+            continue
+        grid, hr = sh["grid"], header_row - 1
+        for h in headers_of(grid, hr):
+            n = 0
+            for row in grid[hr + 1:]:
+                if h["idx"] < len(row) and norm(row[h["idx"]]) in pdf_pos:
+                    n += 1
+            score[h["name"]] = score.get(h["name"], 0) + n
+    return [n for n, v in sorted(score.items(), key=lambda kv: -kv[1]) if v > 0]
+
+
 # ---------- เทียบยอด ----------
 def compare(pdf_lines, wb, field, key_header, value_headers, item_header, tol, sheets):
     """sheets = [(ชื่อชีต, แถวหัวตาราง เริ่ม 1), ...]"""
