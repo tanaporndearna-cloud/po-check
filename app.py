@@ -101,11 +101,14 @@ item_header = k3.selectbox(
     "คอลัมน์ระบุรายการ (แสดงในผล)", item_opts, index=item_opts.index(def_item) if def_item else 0,
     format_func=lambda n: "ไม่ใช้" if n is None else label(n), key=f"item-{sig}",
 )
-value_headers = [def_val] if def_val else []
+value_headers = st.multiselect(
+    "ฝั่งชีต: คอลัมน์ยอดที่จะเทียบ (เลือกหลายคอลัมน์ได้ ระบบรวมยอดให้)", options,
+    default=[def_val] if def_val else [], format_func=label, key=f"vals-{sig}",
+)
 tol = 0.01
 
 if not value_headers:
-    st.error('ไม่พบคอลัมน์ "ราคาทุน" ในชีต ตรวจสอบหัวตารางของไฟล์')
+    st.info("เลือกคอลัมน์ยอดอย่างน้อย 1 คอลัมน์")
     st.stop()
 
 # ---------------------------------------------------------------- 3. ผล
