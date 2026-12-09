@@ -66,20 +66,8 @@ st.subheader("2. เลือกคอลัมน์ที่จะเทีย
 names = [s["name"] for s in wb]
 detected = {s["name"]: core.detect_header_row(s["grid"]) for s in wb}
 default_sheets = [n for n in names if detected[n] >= 0] or names[:1]
-chosen = st.multiselect("ชีตที่จะเทียบ", names, default=default_sheets, key=f"sheets-{sig}")
-if not chosen:
-    st.info("เลือกชีตที่จะเทียบอย่างน้อย 1 ชีต")
-    st.stop()
-
-header_rows = {}
-with st.expander("แถวหัวตารางของแต่ละชีต (ตรวจพบอัตโนมัติ แก้ได้)"):
-    cols = st.columns(min(len(chosen), 4))
-    for i, n in enumerate(chosen):
-        d = detected[n]
-        header_rows[n] = cols[i % len(cols)].number_input(
-            n, min_value=1, value=d + 1 if d >= 0 else 1, step=1, key=f"hr-{sig}-{n}",
-            help="ตรวจพบหัวตารางอัตโนมัติ" if d >= 0 else "ไม่พบหัวตาราง ระบุแถวเอง",
-        )
+chosen = default_sheets
+header_rows = {n: (detected[n] + 1 if detected[n] >= 0 else 1) for n in chosen}
 
 # ชื่อหัวคอลัมน์ทั้งหมด (รวมจากทุกชีตที่เลือก) พร้อมตัวอักษรคอลัมน์ของชีตแรกที่พบ
 letters: dict[str, str] = {}
@@ -113,14 +101,11 @@ item_header = k3.selectbox(
     "คอลัมน์ระบุรายการ (แสดงในผล)", item_opts, index=item_opts.index(def_item) if def_item else 0,
     format_func=lambda n: "ไม่ใช้" if n is None else label(n), key=f"item-{sig}",
 )
-value_headers = st.multiselect(
-    "ฝั่งชีต: คอลัมน์ยอดที่จะเทียบ (เลือกหลายคอลัมน์ได้ ระบบรวมยอดให้)", options,
-    default=[def_val] if def_val else [], format_func=label, key=f"vals-{sig}",
-)
-tol = st.number_input("ค่าเผื่อความต่าง (บาท)", min_value=0.0, value=0.01, step=0.01, format="%.2f", key=f"tol-{sig}")
+value_headers = [def_val] if def_val else []
+tol = 0.01
 
 if not value_headers:
-    st.info("เลือกคอลัมน์ยอดอย่างน้อย 1 คอลัมน์")
+    st.error('ไม่พบคอลัมน์ "ราคาทุน" ในชีต ตรวจสอบหัวตารางของไฟล์')
     st.stop()
 
 # ---------------------------------------------------------------- 3. ผล
