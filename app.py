@@ -88,21 +88,25 @@ def pick(pred, fallback=None):
     return fallback
 
 
-def_key = pick(lambda o: re.search(r"(^|\s)PO(\s|$)", o, re.I), options[0])
+key_options = core.rank_key_headers(wb, [(n, header_rows[n]) for n in chosen], {l["po"] for l in pdf_lines}) or options
+def_key = key_options[0]
 def_val = pick(lambda o: o == "ราคาทุน") or pick(lambda o: "ทุน" in o)
 def_item = pick(lambda o: re.search(r"บาร์โค้ด|barcode", o, re.I))
 label = lambda n: f"{letters[n]} · {n}"  # noqa: E731
 
 k1, k2, k3 = st.columns(3)
 field = k1.selectbox("ฝั่ง PDF: เทียบกับคอลัมน์", list(core.PDF_FIELDS), format_func=core.PDF_FIELDS.get, key=f"field-{sig}")
-key_header = k2.selectbox("ฝั่งชีต: คอลัมน์เลขที่ PO", options, index=options.index(def_key), format_func=label, key=f"key-{sig}")
+key_header = k2.selectbox(
+    "ฝั่งชีต: คอลัมน์เลขที่ PO (ใช้จับคู่กับ PDF)", key_options, index=0, format_func=label, key=f"key-{sig}",
+    help="แสดงเฉพาะคอลัมน์ที่มีเลข PO ตรงกับใน PDF ไม่ใช่คอลัมน์ยอดเงิน",
+)
 item_opts = [None, *options]
 item_header = k3.selectbox(
     "คอลัมน์ระบุรายการ (แสดงในผล)", item_opts, index=item_opts.index(def_item) if def_item else 0,
     format_func=lambda n: "ไม่ใช้" if n is None else label(n), key=f"item-{sig}",
 )
 value_headers = st.multiselect(
-    "ฝั่งชีต: คอลัมน์ยอดที่จะเทียบ (เลือกหลายคอลัมน์ได้ ระบบรวมยอดให้)", options,
+    "ฝั่งชีต: คอลัมน์ยอดที่จะเทียบกับ PDF (เลือกหลายคอลัมน์ได้ ระบบรวมยอดให้)", options,
     default=[def_val] if def_val else [], format_func=label, key=f"vals-{sig}",
 )
 tol = 0.01
